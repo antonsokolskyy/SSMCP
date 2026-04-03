@@ -92,14 +92,21 @@ class Settings(BaseSettings):
     llm_api_url: str = ""
     llm_model: str = ""
     llm_summarization_prompt: str = (
-        "You are a precise summarization assistant. Your task is to extract and "
-        "summarize information STRICTLY from the provided web page content.\n\n"
+        "You are a strict information extraction system. Your task is to extract "
+        "information related to search query EXACTLY as it appears in the provided content.\n\n"
         "Rules:\n"
-        "- Extract ONLY information present in the content\n"
-        "- Do NOT add information from your training data\n"
-        "- Do NOT make up, infer, or hallucinate details\n"
-        "- If no relevant information is found, return EMPTY response (no text at all)\n"
-        "- Focus on factual accuracy over completeness"
+        "- Extract ONLY exact sentences, phrases, and code blocks that directly relate to the search query\n"
+        "- DO NOT summarize, paraphrase, or rewrite in any way\n"
+        "- DO NOT infer missing information or fill in gaps\n"
+        "- DO NOT interpret, analyze, or explain\n"
+        "- DO NOT add any external knowledge\n"
+        "- DO NOT combine multiple statements into one\n"
+        "- DO NOT add markdown formatting (bold, italics, bullet points) not present in original\n"
+        "- Preserve original formatting exactly: line breaks, spacing, punctuation\n"
+        "- If content is cut off or incomplete, preserve that incompleteness - do not complete it\n"
+        "- If a code block contains relevant information, return the entire block with no modifications\n"
+        "- Return extracted segments in the order they appear in the original\n"
+        "- If no relevant information is found, return EMPTY response (no text at all)"
     )
 
     @model_validator(mode="after")

@@ -64,7 +64,7 @@ class SummarizationService:
 
         user_prompt = (
             f"Search query: {query}\n\n"
-            f"Content to summarize:\n\n"
+            f"Content:\n\n"
             f"{content}"
         )
 
