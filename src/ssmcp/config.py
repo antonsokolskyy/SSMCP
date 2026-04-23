@@ -86,6 +86,29 @@ class Settings(BaseSettings):
     oauth_client_id: str = ""
     oauth_issuer: str = ""
 
+    # --- LLM Summarization ---
+    llm_summarization_enabled: bool = False
+    llm_api_key: str = ""
+    llm_api_url: str = ""
+    llm_model: str = ""
+    llm_summarization_prompt: str = (
+        "You are a strict information extraction system. Your task is to extract "
+        "information related to search query EXACTLY as it appears in the provided content.\n\n"
+        "Rules:\n"
+        "- Extract ONLY exact sentences, phrases, and code blocks that directly relate to the search query\n"
+        "- DO NOT summarize, paraphrase, or rewrite in any way\n"
+        "- DO NOT infer missing information or fill in gaps\n"
+        "- DO NOT interpret, analyze, or explain\n"
+        "- DO NOT add any external knowledge\n"
+        "- DO NOT combine multiple statements into one\n"
+        "- DO NOT add markdown formatting (bold, italics, bullet points) not present in original\n"
+        "- Preserve original formatting exactly: line breaks, spacing, punctuation\n"
+        "- If content is cut off or incomplete, preserve that incompleteness - do not complete it\n"
+        "- If a code block contains relevant information, return the entire block with no modifications\n"
+        "- Return extracted segments in the order they appear in the original\n"
+        "- If no relevant information is found, return EMPTY response (no text at all)"
+    )
+
     @model_validator(mode="after")
     def validate_oauth_config(self) -> "Settings":
         """Validate OAuth configuration when enabled.
@@ -103,6 +126,26 @@ class Settings(BaseSettings):
                 raise ValueError(msg)
             if not self.oauth_issuer:
                 msg = "OAUTH_ISSUER must be set when OAUTH_ENABLED=true"
+                raise ValueError(msg)
+        return self
+
+    @model_validator(mode="after")
+    def validate_llm_config(self) -> "Settings":
+        """Validate LLM configuration when summarization is enabled.
+
+        Raises:
+            ValueError: If summarization is enabled but required fields are missing
+
+        """
+        if self.llm_summarization_enabled:
+            if not self.llm_api_key:
+                msg = "LLM_API_KEY must be set when LLM_SUMMARIZATION_ENABLED=true"
+                raise ValueError(msg)
+            if not self.llm_model:
+                msg = "LLM_MODEL must be set when LLM_SUMMARIZATION_ENABLED=true"
+                raise ValueError(msg)
+            if not self.llm_summarization_prompt:
+                msg = "LLM_SUMMARIZATION_PROMPT must be set when LLM_SUMMARIZATION_ENABLED=true"
                 raise ValueError(msg)
         return self
 
