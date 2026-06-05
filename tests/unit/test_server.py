@@ -393,9 +393,6 @@ class TestMCPTools:
     @pytest.mark.asyncio
     async def test_web_search_tool_success(self, mock_context: AsyncMock) -> None:
         """Test web_search tool with mocked dependencies."""
-        # Access the underlying function via .fn attribute
-        tool_fn = web_search.fn
-
         with (
             patch("ssmcp.server.get_user_id", new_callable=AsyncMock, return_value=None),
             patch("ssmcp.server.get_state") as mock_get_state,
@@ -406,7 +403,7 @@ class TestMCPTools:
             ])
             mock_get_state.return_value = mock_state
 
-            result = await tool_fn("test query", mock_context)
+            result = await web_search("test query", mock_context)
 
             assert len(result) == 1
             assert result[0]["url"] == "http://example.com"
@@ -416,8 +413,6 @@ class TestMCPTools:
     @pytest.mark.asyncio
     async def test_web_search_tool_wraps_ssmcp_error(self, mock_context: AsyncMock) -> None:
         """Test web_search wraps SSMCPError in ToolError."""
-        tool_fn = web_search.fn
-
         with (
             patch("ssmcp.server.get_user_id", new_callable=AsyncMock, return_value=None),
             patch("ssmcp.server.get_state") as mock_get_state,
@@ -427,13 +422,11 @@ class TestMCPTools:
             mock_state.search_and_enrich = AsyncMock(side_effect=SearXNGError("Search failed"))
             mock_get_state.return_value = mock_state
 
-            await tool_fn("query", mock_context)
+            await web_search("query", mock_context)
 
     @pytest.mark.asyncio
     async def test_web_search_tool_with_oauth_user(self, mock_context: AsyncMock) -> None:
         """Test web_search tool with authenticated user."""
-        tool_fn = web_search.fn
-
         with (
             patch("ssmcp.server.get_user_id", new_callable=AsyncMock, return_value="user123"),
             patch("ssmcp.server.get_state") as mock_get_state,
@@ -443,7 +436,7 @@ class TestMCPTools:
             mock_state.search_and_enrich = AsyncMock(return_value=[])
             mock_get_state.return_value = mock_state
 
-            await tool_fn("query", mock_context)
+            await web_search("query", mock_context)
 
             # Verify user ID is logged
             mock_logger.info.assert_called_once()
@@ -454,8 +447,6 @@ class TestMCPTools:
     @pytest.mark.asyncio
     async def test_web_fetch_tool_success(self, mock_context: AsyncMock) -> None:
         """Test web_fetch tool with mocked dependencies."""
-        tool_fn = web_fetch.fn
-
         with (
             patch("ssmcp.server.get_user_id", new_callable=AsyncMock, return_value=None),
             patch("ssmcp.server.get_state") as mock_get_state,
@@ -466,7 +457,7 @@ class TestMCPTools:
             mock_state.parser = mock_parser
             mock_get_state.return_value = mock_state
 
-            result = await tool_fn("http://example.com", mock_context)
+            result = await web_fetch("http://example.com", mock_context)
 
             assert result == "# Content"
             mock_parser.parse_pages.assert_called_once_with(["http://example.com"], mock_context)
@@ -474,8 +465,6 @@ class TestMCPTools:
     @pytest.mark.asyncio
     async def test_web_fetch_tool_wraps_ssmcp_error(self, mock_context: AsyncMock) -> None:
         """Test web_fetch wraps SSMCPError in ToolError."""
-        tool_fn = web_fetch.fn
-
         with (
             patch("ssmcp.server.get_user_id", new_callable=AsyncMock, return_value=None),
             patch("ssmcp.server.get_state") as mock_get_state,
@@ -487,13 +476,11 @@ class TestMCPTools:
             mock_state.parser = mock_parser
             mock_get_state.return_value = mock_state
 
-            await tool_fn("http://example.com", mock_context)
+            await web_fetch("http://example.com", mock_context)
 
     @pytest.mark.asyncio
     async def test_youtube_get_subtitles_tool_success(self) -> None:
         """Test youtube_get_subtitles tool with mocked dependencies."""
-        tool_fn = youtube_get_subtitles.fn
-
         with (
             patch("ssmcp.server.get_user_id", new_callable=AsyncMock, return_value=None),
             patch("ssmcp.server.get_state") as mock_get_state,
@@ -504,7 +491,7 @@ class TestMCPTools:
             mock_state.youtube_client = mock_youtube
             mock_get_state.return_value = mock_state
 
-            result = await tool_fn("https://youtube.com/watch?v=123")
+            result = await youtube_get_subtitles("https://youtube.com/watch?v=123")
 
             assert result == "[00:00:00] Hello world"
             mock_youtube.get_subtitles.assert_called_once_with("https://youtube.com/watch?v=123")
@@ -512,8 +499,6 @@ class TestMCPTools:
     @pytest.mark.asyncio
     async def test_youtube_get_subtitles_tool_wraps_ssmcp_error(self) -> None:
         """Test youtube_get_subtitles wraps SSMCPError in ToolError."""
-        tool_fn = youtube_get_subtitles.fn
-
         with (
             patch("ssmcp.server.get_user_id", new_callable=AsyncMock, return_value=None),
             patch("ssmcp.server.get_state") as mock_get_state,
@@ -525,4 +510,4 @@ class TestMCPTools:
             mock_state.youtube_client = mock_youtube
             mock_get_state.return_value = mock_state
 
-            await tool_fn("https://youtube.com/watch?v=123")
+            await youtube_get_subtitles("https://youtube.com/watch?v=123")

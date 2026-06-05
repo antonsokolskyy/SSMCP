@@ -259,6 +259,8 @@ async def web_fetch(
     """Fetch content from a specified URL and convert to Markdown."""
     user_id = await get_user_id()
     log_tool_call("web_fetch", f"URL: {url}", user_id)
+    if not url.strip():
+        raise ToolError("URL must not be empty")
     parser = get_parser(get_state())
     try:
         result = await parser.parse_pages([url], ctx)

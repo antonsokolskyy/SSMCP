@@ -164,14 +164,14 @@ SSMCP includes an optional Web UI for monitoring requests and responses. This is
   REDIS_URL=redis://redis:6379
   ```
 
-  3. **Enable Services**: Open `docker-compose.yml` (and `docker-compose.dev.yml` if using development mode) and uncomment the `redis` and `ssmcp-ui` service blocks.
+  2. **Enable Services**: Open `docker-compose.yml` (and `docker-compose.dev.yml` if using development mode) and uncomment the `redis` and `ssmcp-ui` service blocks.
 
-  4. **Restart Services**:
+  3. **Restart Services**:
   ```sh
-  make build
+  make restart
   ```
 
-  5. **Access the Monitor**: Open [http://localhost:8081](http://localhost:8081) in your browser.
+  4. **Access the Monitor**: Open [http://localhost:8081](http://localhost:8081) in your browser.
 </details>
 
 ## Tools
@@ -206,7 +206,7 @@ Gets subtitles/captions from a YouTube video and returns the text content.
 - `url` (str): YouTube video URL to get subtitles from
 
 **Returns:**
-- String containing the subtitles with timestamps in format: [HH:MM:SS] text
+- String containing the subtitles with timestamps in VTT format: [HH:MM:SS.mmm] text
 
 ## How Search Works
 

@@ -1,5 +1,7 @@
 """Unit tests for YouTube client."""
 
+import contextlib
+import os
 import shutil
 import tempfile
 from pathlib import Path
@@ -212,8 +214,8 @@ class TestYouTubeClient:
                 # Clean up
                 shutil.rmtree(td)
         finally:
-            # Clean up cookies file
-            Path(cookies_path).unlink(missing_ok=True)
+            with contextlib.suppress(FileNotFoundError):
+                os.unlink(cookies_path)  # noqa: PTH108 — pathlib methods banned in async context (ASYNC240)
 
     @patch("ssmcp.youtube_client.yt_dlp.YoutubeDL")
     async def test_get_subtitles_without_cookies_file(
