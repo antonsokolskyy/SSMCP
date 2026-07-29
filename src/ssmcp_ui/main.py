@@ -5,6 +5,7 @@ import re
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import datetime
+from typing import cast
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse
@@ -72,8 +73,9 @@ async def index(request: Request) -> HTMLResponse:
 
     if not redis_client:
         return templates.TemplateResponse(
-            "error.html",
-            {"request": request, "message": "Redis not configured"},
+            request=request,
+            name="error.html",
+            context={"message": "Redis not configured"},
         )
 
     # Use SCAN instead of KEYS for production safety
@@ -82,7 +84,7 @@ async def index(request: Request) -> HTMLResponse:
     cursor = 0
     while True:
         cursor, batch = await redis_client.scan(cursor, match=pattern, count=100)
-        keys.extend(batch)
+        keys.extend(cast("list[bytes]", batch))
         if cursor == 0:
             break
 
@@ -109,8 +111,9 @@ async def index(request: Request) -> HTMLResponse:
                     continue
 
     return templates.TemplateResponse(
-        "index.html",
-        {"request": request, "requests": requests},
+        request=request,
+        name="index.html",
+        context={"requests": requests},
     )
 
 
@@ -149,9 +152,9 @@ async def request_detail(request: Request, request_id: str) -> HTMLResponse:
         raise HTTPException(status_code=500, detail="Corrupted data in Redis") from e
 
     return templates.TemplateResponse(
-        "detail.html",
-        {
-            "request": request,
+        request=request,
+        name="detail.html",
+        context={
             "id": request_id,
             "timestamp": format_timestamp(request_id),
             "tool": data.get("tool", "Unknown"),
